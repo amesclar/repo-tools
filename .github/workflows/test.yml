@@ -25,3 +25,23 @@ jobs:
         run: python -m pip install --upgrade pip && python -m pip install -r jira_agent/requirements-dev.txt
       - name: Run the suite
         run: python -m pytest jira_agent -q
+
+  lint:
+    name: ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the lint dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r jira_agent/requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Check formatting at the 3.9 floor
+        run: ruff format --check .
+      # PEP 758 makes the parentheses optional from 3.14, so that formatter rewrites
+      # `except (ValueError, AttributeError):` into syntax a 3.9 consumer cannot run. Checking with it here
+      # is what turns that into a failure in this repository rather than in the consumer (jira-agent-v0.1.1).
+      - name: Check formatting against a 3.14 formatter
+        run: ruff format --check --target-version py314 .

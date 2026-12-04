@@ -5,7 +5,7 @@ the Jira integration, and its scoped API token is only accepted by the platform 
 (`https://api.atlassian.com/ex/jira/<cloudId>`), so this is the one write path for an agent that has to
 comment, transition, attach or link.
 
-Tag: `jira-agent-v0.1.0`. Copy it as `scripts/jira_agent.py` in the consuming repository; see the
+Tag: `jira-agent-v0.1.2`. Copy it as `scripts/jira_agent.py` in the consuming repository; see the
 [repository README](../README.md) for the pin.
 
 ## Configuration

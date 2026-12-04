@@ -15,7 +15,7 @@ Project-specific scripts stay in the repository that runs them. `gcp-provision.s
 
 | Tool | Tag |
 | :--- | :--- |
-| [`jira_agent`](jira_agent/) — file and update Jira issues as a service account | `jira-agent-v0.1.1` |
+| [`jira_agent`](jira_agent/) — file and update Jira issues as a service account | `jira-agent-v0.1.2` |
 
 `scripts/rules.py` is **not** here on purpose: its version must equal `ai-rules`' `manifest.json` at the tag
 a repository syncs, so the rules tag pins it.
@@ -28,7 +28,7 @@ in a pull request keeps the entry point obvious.
 ```bash
 mkdir -p scripts
 curl -fsSL -o scripts/jira_agent.py \
-  https://raw.githubusercontent.com/amesclar/repo-tools/jira-agent-v0.1.1/jira_agent/jira_agent.py
+  https://raw.githubusercontent.com/amesclar/repo-tools/jira-agent-v0.1.2/jira_agent/jira_agent.py
 ```
 
 Record the pin in `tools.lock` at the repository root:
@@ -37,7 +37,7 @@ Record the pin in `tools.lock` at the repository root:
 {
   "jira_agent": {
     "repo": "amesclar/repo-tools",
-    "tag": "jira-agent-v0.1.1",
+    "tag": "jira-agent-v0.1.2",
     "path": "jira_agent/jira_agent.py",
     "sha256": "<sha256 of the copy>"
   }
@@ -50,15 +50,26 @@ the two tags. There is no auto-update workflow, because this code writes to an i
 
 ## Releasing
 
-Land the change on `main` with its tests, then tag that exact commit
-(`git tag jira-agent-vX.Y.Z && git push origin jira-agent-vX.Y.Z`). Never move a released tag; correct a
-mistake with a new patch tag.
+1. Bump the tag in this README and in `jira_agent/README.md`, and run the `ruff` checks below.
+2. Land the change on `main` with its tests.
+3. Tag that exact commit: `git tag jira-agent-vX.Y.Z && git push origin jira-agent-vX.Y.Z`.
+
+Never move a released tag; correct a mistake with a new patch tag. The README names the current tag, so
+bumping it is part of the release step, not a cleanup after it.
 
 ## Checks
 
-`.github/workflows/test.yml` runs `pytest` on Python 3.9 and 3.12, with no network and no credentials.
+`.github/workflows/test.yml` runs three jobs: `pytest` on Python 3.9 and 3.12 with no network and no
+credentials, and `ruff` for lint and formatting.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r jira_agent/requirements-dev.txt
 .venv/bin/python -m pytest jira_agent -q
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/ruff format --check --target-version py314 .
 ```
+
+The `--target-version py314` check is the one that mattered: from Python 3.14 (PEP 758) the parentheses in
+`except (ValueError, AttributeError):` are optional, so a 3.14 formatter rewrites the line into syntax a
+3.9 consumer cannot run. `jira-agent-v0.1.1` exists because wind-map's formatter did exactly that.
