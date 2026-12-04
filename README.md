@@ -55,6 +55,9 @@ the two tags. There is no auto-update workflow, because this code writes to an i
 2. Land the change on `main` with its tests.
 3. Tag that exact commit: `git tag jira-agent-vX.Y.Z && git push origin jira-agent-vX.Y.Z`.
 
+The tag has to point at a commit that is already on `main`: the release check refuses a tag on a branch that
+was never merged, so "tag it now, merge it later" fails instead of shipping code nobody reviewed on `main`.
+
 Never move a released tag; correct a mistake with a new patch tag. The README names the current tag, so
 bumping it is part of the release step, not a cleanup after it — and the tag push is gated on it.
 
@@ -63,11 +66,13 @@ bumping it is part of the release step, not a cleanup after it — and the tag p
 `scripts/check_release_tag.py` reads the tag this README pins for a tool and the tag that tool's own
 README declares, and fails when they disagree. It runs twice:
 
-- On a tag push (`.github/workflows/release-tag.yml`), given the tag being released: a tag whose READMEs
-  name another tag fails, so the drift that made `jira-agent-v0.1.1` ship under a `v0.1.0` README cannot
-  happen again.
-- On `main` and on pull requests (the `README tag` job in `test.yml`), with no argument: the two READMEs
-  must name the same tag, so a bump that edits one and forgets the other fails before a tag exists.
+- On a tag push (`.github/workflows/release-tag.yml`), given the tag being released and its commit: the
+  tag must be the one both READMEs name, and `git merge-base --is-ancestor <commit> origin/main` must
+  succeed, so neither the drift that made `jira-agent-v0.1.1` ship under a `v0.1.0` README nor a tag on an
+  unmerged branch can get through.
+- On `main` and on pull requests (the `README tag` job in `test.yml`), with no argument: every tool in the
+  Tools table must have a `Tag:` line and the two READMEs must name the same tag, so a bump that edits one
+  and forgets the other fails before a tag exists.
 
 ## Checks
 

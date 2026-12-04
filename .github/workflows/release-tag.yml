@@ -1,7 +1,8 @@
 name: release-tag
 
 # The READMEs name the tag a consumer pins, and the release step bumps them before the tag is pushed.
-# This is the gate that a release cannot skip: a tag whose READMEs name another tag fails here.
+# This is the gate a release cannot skip: the tag must be the one the READMEs name, on a commit that is
+# already on main.
 on:
   push:
     tags: ["*-v*"]
@@ -12,8 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch main, which the released commit must be on
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compare the released tag with the tag the READMEs name
-        run: python3 scripts/check_release_tag.py "$GITHUB_REF_NAME"
+      - name: The tag and its commit must both be right
+        run: python3 scripts/check_release_tag.py "$GITHUB_REF_NAME" "$GITHUB_SHA"
