@@ -15,7 +15,7 @@ Project-specific scripts stay in the repository that runs them. `gcp-provision.s
 
 | Tool | Tag |
 | :--- | :--- |
-| [`jira_agent`](jira_agent/) — file and update Jira issues as a service account | `jira-agent-v0.1.0` |
+| [`jira_agent`](jira_agent/) — file and update Jira issues as a service account | `jira-agent-v0.1.1` |
 
 `scripts/rules.py` is **not** here on purpose: its version must equal `ai-rules`' `manifest.json` at the tag
 a repository syncs, so the rules tag pins it.
@@ -28,7 +28,7 @@ in a pull request keeps the entry point obvious.
 ```bash
 mkdir -p scripts
 curl -fsSL -o scripts/jira_agent.py \
-  https://raw.githubusercontent.com/amesclar/repo-tools/jira-agent-v0.1.0/jira_agent/jira_agent.py
+  https://raw.githubusercontent.com/amesclar/repo-tools/jira-agent-v0.1.1/jira_agent/jira_agent.py
 ```
 
 Record the pin in `tools.lock` at the repository root:
@@ -37,7 +37,7 @@ Record the pin in `tools.lock` at the repository root:
 {
   "jira_agent": {
     "repo": "amesclar/repo-tools",
-    "tag": "jira-agent-v0.1.0",
+    "tag": "jira-agent-v0.1.1",
     "path": "jira_agent/jira_agent.py",
     "sha256": "<sha256 of the copy>"
   }
