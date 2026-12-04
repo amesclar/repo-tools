@@ -45,3 +45,16 @@ jobs:
       # is what turns that into a failure in this repository rather than in the consumer (jira-agent-v0.1.1).
       - name: Check formatting against a 3.14 formatter
         run: ruff format --check --target-version py314 .
+
+  readme:
+    name: README tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The tag push runs the same script with the released tag; on a branch the two READMEs only have to
+      # agree with each other, so a bump that misses one of them fails before the tag exists.
+      - name: The READMEs must name the same tag
+        run: python3 scripts/check_release_tag.py

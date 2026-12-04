@@ -18,7 +18,8 @@ Project-specific scripts stay in the repository that runs them. `gcp-provision.s
 | [`jira_agent`](jira_agent/) — file and update Jira issues as a service account | `jira-agent-v0.1.2` |
 
 `scripts/rules.py` is **not** here on purpose: its version must equal `ai-rules`' `manifest.json` at the tag
-a repository syncs, so the rules tag pins it.
+a repository syncs, so the rules tag pins it. `scripts/check_release_tag.py` is not a tool: it is this
+repository's own release check.
 
 ## Using a tool
 
@@ -50,17 +51,28 @@ the two tags. There is no auto-update workflow, because this code writes to an i
 
 ## Releasing
 
-1. Bump the tag in this README and in `jira_agent/README.md`, and run the `ruff` checks below.
+1. Bump the tag in this README and in `jira_agent/README.md`, then run `python3 scripts/check_release_tag.py`.
 2. Land the change on `main` with its tests.
 3. Tag that exact commit: `git tag jira-agent-vX.Y.Z && git push origin jira-agent-vX.Y.Z`.
 
 Never move a released tag; correct a mistake with a new patch tag. The README names the current tag, so
-bumping it is part of the release step, not a cleanup after it.
+bumping it is part of the release step, not a cleanup after it — and the tag push is gated on it.
+
+## Releasing, checked
+
+`scripts/check_release_tag.py` reads the tag this README pins for a tool and the tag that tool's own
+README declares, and fails when they disagree. It runs twice:
+
+- On a tag push (`.github/workflows/release-tag.yml`), given the tag being released: a tag whose READMEs
+  name another tag fails, so the drift that made `jira-agent-v0.1.1` ship under a `v0.1.0` README cannot
+  happen again.
+- On `main` and on pull requests (the `README tag` job in `test.yml`), with no argument: the two READMEs
+  must name the same tag, so a bump that edits one and forgets the other fails before a tag exists.
 
 ## Checks
 
-`.github/workflows/test.yml` runs three jobs: `pytest` on Python 3.9 and 3.12 with no network and no
-credentials, and `ruff` for lint and formatting.
+`.github/workflows/test.yml` runs four jobs: `pytest` on Python 3.9 and 3.12 with no network and no
+credentials, `ruff` for lint and formatting, and `README tag` for the tag the READMEs name.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r jira_agent/requirements-dev.txt

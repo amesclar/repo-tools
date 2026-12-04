@@ -1,0 +1,19 @@
+name: release-tag
+
+# The READMEs name the tag a consumer pins, and the release step bumps them before the tag is pushed.
+# This is the gate that a release cannot skip: a tag whose READMEs name another tag fails here.
+on:
+  push:
+    tags: ["*-v*"]
+
+jobs:
+  readme-names-the-tag:
+    name: README names the released tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare the released tag with the tag the READMEs name
+        run: python3 scripts/check_release_tag.py "$GITHUB_REF_NAME"
