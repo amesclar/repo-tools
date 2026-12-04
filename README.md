@@ -56,4 +56,23 @@ sha256sum -c <(printf '%s  /tmp/jira_agent.py\n' "$(sed -n 's/.*\"sha256\": \"\\
 ```
 
 Upgrading is a pull request of its own: bump the tag, refresh the hash, read the diff between the two
-tags. There is no auto-update workflow, because this is code thatÜš]\ÈÈ[ˆ\ÜİYH˜XÚÙ\‹‚‚ˆÈÈ™[X\Ú[™Â‚ŒKˆ[™HÚ[™ÙHÛˆXZ[˜Ú]]È\İË‚Œ‹ˆYÈ]^XİÛÛ[Z]ˆÚ]YÈš\˜KXYÙ[]––K–ˆ	‰ˆÚ]\ÚÜšYÚ[ˆš\˜KXYÙ[]––K–˜‚ŒËˆ™]™\ˆ[İ™HH™[X\ÙYYËˆÛÜœ™XİHZ\İZÙHÚ]H™]È]ÚYË‚‚•YÈ˜[Y\È\™H™Yš^YÚ]HÛÛÛÈš\˜KXYÙ[]ŒŒ‹Œ[™H]\™HŞ[˜ËXÚXÚÜË]ŒŒKŒÈ›İœ™][™È™HHØ[YH™\œÚ[Û‹‚‚ˆÈÈÚXÚÜÂ‚˜™Ú]X‹İÛÜšÙ›İÜËİ\İ[[[œÈ]\İ›Üˆ]™\HÛÛÛˆ]ÛˆËH[™ËŒL‹Ú]›È™]ÛÜšÈ[™›Â˜Ü™Y[X[ÎˆHİZ]H[œİÙ\œÈš\˜H›İYÚ“[ØÚÕ˜[œÜÜ‚‚˜˜\Úœ]ÛŒÈ[H™[ˆ™[ˆ	‰ˆ™[‹Øš[‹Ü\[œİ[\ˆš\˜WØYÙ[Ü™\]Z\™[Y[ËY]‹‹™[‹Øš[‹Ü]Ûˆ[H]\İš\˜WØYÙ[\B˜
+tags. There is no auto-update workflow, because this is code that writes to an issue tracker.
+
+## Releasing
+
+1. Land the change on `main` with its tests.
+2. Tag that exact commit: `git tag jira-agent-vX.Y.Z && git push origin jira-agent-vX.Y.Z`.
+3. Never move a released tag. Correct a mistake with a new patch tag.
+
+Tag names are prefixed with the tool, so `jira-agent-v0.2.0` and a future `sync-checks-v0.1.0` do not
+pretend to be the same version.
+
+## Checks
+
+`.github/workflows/test.yml` runs `pytest` for every tool on Python 3.9 and 3.12, with no network and no
+credentials: the suite answers Jira through `httpx.MockTransport`.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r jira_agent/requirements-dev.txt
+.venv/bin/python -m pytest jira_agent -q
+```
