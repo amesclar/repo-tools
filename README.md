@@ -52,7 +52,7 @@ A one-line CI check keeps the copy honest:
 tag=$(python -c 'import json; print(json.load(open("tools.lock"))["jira_agent"]["tag"])' 2>/dev/null)
 curl -fsSL -o /tmp/jira_agent.py \
   "https://raw.githubusercontent.com/amesclar/repo-tools/$tag/jira_agent/jira_agent.py"
-sha256sum -c <(printf '%s  /tmp/jira_agent.py\n' "$(sed -n 's/.*\"sha256\": \"\\(.*\\)\".*/\\1/p' tools.lock)")
+sha256sum -c <(printf '%s  /tmp/jira_agent.py\n' "$(sed -n 's/.*"sha256": "\(.*\)".*/\1/p' tools.lock)")
 ```
 
 Upgrading is a pull request of its own: bump the tag, refresh the hash, read the diff between the two
