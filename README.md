@@ -8,6 +8,11 @@ another.
 
 > A tool enters only when at least two repositories need it, or the same file already exists in two.
 
+A tool is one directory with its own manifest and its own gate: `jira_agent/` is Python, checked by
+`pytest`, `ruff` and a 3.9 floor; a web tool is TypeScript with `package.json`, `tsconfig.json`, its own
+`eslint.config.js` and `vitest.config.ts`, checked by the `web tools` job, which runs every directory that
+carries a `package.json` and needs no list kept in step.
+
 Project-specific scripts stay in the repository that runs them. `gcp-provision.sh` and
 `build-land-mask.py` are wind-map's, however reusable they look; the Jira write path is not.
 
@@ -76,8 +81,9 @@ README declares, and fails when they disagree. It runs twice:
 
 ## Checks
 
-`.github/workflows/test.yml` runs four jobs: `pytest` on Python 3.9 and 3.12 with no network and no
-credentials, `ruff` for lint and formatting, and `README tag` for the tag the READMEs name.
+`.github/workflows/test.yml` runs five jobs: `pytest` on Python 3.9 and 3.12 with no network and no
+credentials, `ruff` for lint and formatting, `README tag` for the tag the READMEs name, and `web tools`
+for every TypeScript directory: `npm ci`, lint, type-check and the tests with coverage.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r jira_agent/requirements-dev.txt
@@ -85,6 +91,11 @@ python3 -m venv .venv && .venv/bin/pip install -r jira_agent/requirements-dev.tx
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
 .venv/bin/ruff format --check --target-version py314 .
+
+for tool in copyable_version feedback; do
+  npm --prefix "$tool" ci && npm --prefix "$tool" run lint \
+    && npm --prefix "$tool" run typecheck && npm --prefix "$tool" run test:coverage
+done
 ```
 
 The `--target-version py314` check is the one that mattered: from Python 3.14 (PEP 758) the parentheses in

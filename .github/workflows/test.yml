@@ -58,3 +58,36 @@ jobs:
       # agree with each other, so a bump that misses one of them fails before the tag exists.
       - name: The READMEs must name the same tag
         run: python3 scripts/check_release_tag.py
+
+  web:
+    name: web tools
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      # Every directory carrying a package.json is a web tool, so a new one is gated by existing here
+      # rather than by being added to a list somebody forgets.
+      - name: Find the web tools
+        id: tools
+        run: |
+          set -euo pipefail
+          dirs=""
+          for manifest in */package.json; do
+            [ -e "$manifest" ] || continue
+            dirs="${dirs} $(dirname "$manifest")"
+          done
+          echo "dirs=${dirs# }" >> "$GITHUB_OUTPUT"
+          echo "web tools: ${dirs# }"
+      - name: Install, lint, type-check and test each tool
+        if: steps.tools.outputs.dirs != ''
+        run: |
+          set -euo pipefail
+          for tool in ${{ steps.tools.outputs.dirs }}; do
+            echo "=== ${tool}"
+            npm --prefix "${tool}" ci
+            npm --prefix "${tool}" run lint
+            npm --prefix "${tool}" run typecheck
+            npm --prefix "${tool}" run test:coverage
+          done
