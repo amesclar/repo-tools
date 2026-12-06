@@ -22,9 +22,11 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install the test dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -r jira_agent/requirements-dev.txt
-      - name: Run the suite
-        run: python -m pytest jira_agent -q
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r jira_agent/requirements-dev.txt -r feedback/api/requirements-dev.txt
+      - name: Run the suites
+        run: python -m pytest jira_agent feedback -q
 
   lint:
     name: ruff
@@ -86,7 +88,9 @@ jobs:
           set -euo pipefail
           for tool in ${{ steps.tools.outputs.dirs }}; do
             echo "=== ${tool}"
-            npm --prefix "${tool}" ci
+            # No lockfile: a web tool pins its own dependencies exactly, and a copy lands in a consumer
+            # app whose lockfile governs there. Same shape as jira_agent/requirements-dev.txt.
+            npm --prefix "${tool}" install --no-audit --no-fund
             npm --prefix "${tool}" run lint
             npm --prefix "${tool}" run typecheck
             npm --prefix "${tool}" run test:coverage
