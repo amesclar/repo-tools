@@ -77,3 +77,8 @@ as many entries as proxies you declare).
 
 The rules put the control in the toolbar's upper right, beside settings; the button's `aria-label` is
 `Send feedback`, so the placement can be asserted in a test.
+
+## Gates
+
+The Python suite is gated by the `pytest` job and the web half by the `web tools` job, both in
+`.github/workflows/test.yml`; the repository README lists the commands to run them locally.
