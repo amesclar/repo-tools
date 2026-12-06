@@ -21,6 +21,7 @@ Project-specific scripts stay in the repository that runs them. `gcp-provision.s
 | Tool | Tag |
 | :--- | :--- |
 | [`jira_agent`](jira_agent/) — file and update Jira issues as a service account | `jira-agent-v0.1.2` |
+| [`copyable_version`](copyable_version/) — show `v<version>` and copy the block a bug report needs | `copyable-version-v0.1.0` |
 
 `scripts/rules.py` is **not** here on purpose: its version must equal `ai-rules`' `manifest.json` at the tag
 a repository syncs, so the rules tag pins it. `scripts/check_release_tag.py` is not a tool: it is this
@@ -83,7 +84,7 @@ README declares, and fails when they disagree. It runs twice:
 
 `.github/workflows/test.yml` runs five jobs: `pytest` on Python 3.9 and 3.12 with no network and no
 credentials, `ruff` for lint and formatting, `README tag` for the tag the READMEs name, and `web tools`
-for every TypeScript directory: `npm ci`, lint, type-check and the tests with coverage.
+for every TypeScript directory: an exact-pin install, lint, type-check and the tests with coverage.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r jira_agent/requirements-dev.txt
@@ -92,8 +93,8 @@ python3 -m venv .venv && .venv/bin/pip install -r jira_agent/requirements-dev.tx
 .venv/bin/ruff format --check .
 .venv/bin/ruff format --check --target-version py314 .
 
-for tool in copyable_version feedback; do
-  npm --prefix "$tool" ci && npm --prefix "$tool" run lint \
+for tool in copyable_version; do
+  npm --prefix "$tool" install --no-audit --no-fund && npm --prefix "$tool" run lint \
     && npm --prefix "$tool" run typecheck && npm --prefix "$tool" run test:coverage
 done
 ```

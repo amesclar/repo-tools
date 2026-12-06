@@ -86,7 +86,9 @@ jobs:
           set -euo pipefail
           for tool in ${{ steps.tools.outputs.dirs }}; do
             echo "=== ${tool}"
-            npm --prefix "${tool}" ci
+            # No lockfile: a web tool pins its own dependencies exactly, and a copy lands in a consumer
+            # app whose lockfile governs there. Same shape as jira_agent/requirements-dev.txt.
+            npm --prefix "${tool}" install --no-audit --no-fund
             npm --prefix "${tool}" run lint
             npm --prefix "${tool}" run typecheck
             npm --prefix "${tool}" run test:coverage
