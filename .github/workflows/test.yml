@@ -22,9 +22,11 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install the test dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -r jira_agent/requirements-dev.txt
-      - name: Run the suite
-        run: python -m pytest jira_agent -q
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r jira_agent/requirements-dev.txt -r feedback/api/requirements-dev.txt
+      - name: Run the suites
+        run: python -m pytest jira_agent feedback -q
 
   lint:
     name: ruff
@@ -67,14 +69,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      # Every directory carrying a package.json is a web tool, so a new one is gated by existing here
-      # rather than by being added to a list somebody forgets.
+      # Every directory carrying a package.json is a web tool: at the repository root for a tool that
+      # is only web, or one level down for the web half of a tool that has two (feedback/web). A new
+      # one is gated by existing here rather than by being added to a list somebody forgets.
       - name: Find the web tools
         id: tools
         run: |
           set -euo pipefail
           dirs=""
-          for manifest in */package.json; do
+          for manifest in */package.json */*/package.json; do
             [ -e "$manifest" ] || continue
             dirs="${dirs} $(dirname "$manifest")"
           done
