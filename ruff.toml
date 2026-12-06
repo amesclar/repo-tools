@@ -9,5 +9,6 @@ select = ["E", "W", "F", "I", "B", "S", "C4", "SIM", "UP"]
 
 [lint.per-file-ignores]
 "jira_agent/test_*.py" = ["S101", "S105", "S106"]
+"feedback/api/tests/test_*.py" = ["S101", "S105", "S106"]
 # It runs `git` with arguments written in the script itself, never with anything from outside.
 "scripts/check_release_tag.py" = ["S603", "S607"]

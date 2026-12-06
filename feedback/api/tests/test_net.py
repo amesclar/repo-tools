@@ -1,4 +1,3 @@
-import pytest
 from starlette.requests import Request
 
 from feedback.api import config
@@ -7,7 +6,7 @@ from feedback.api.net import client_ip
 
 def request(peer, forwarded=None):
     headers = [] if forwarded is None else [(b"x-forwarded-for", forwarded.encode())]
-    return Request({"type": "http", "client": (peer, 1234), "headers": headers})
+    return Request({"type": "http", "client": {peer}, "headers": headers})
 
 
 def test_the_peer_is_used_when_no_proxy_is_declared(monkeypatch):

@@ -1,3 +1,4 @@
 -r requirements.txt
-pytest==9.2.0
+# The pytest range jira_agent pins: both suites install into one environment in CI.
+pytest>=8,<9
 ruff==0.17.6
