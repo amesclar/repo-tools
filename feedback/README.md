@@ -30,6 +30,9 @@ app.include_router(build_router())
 `build_router()` reads the settings on every request, so a deployment without them answers `503` and
 the UI can hide the control rather than offer a form that cannot work.
 
+The API's floor is Python 3.11, which is what `fastapi` requires; it is a service, not a script copied
+into a consumer's own interpreter.
+
 ### Routes
 
 - `GET /api/feedback` answers `{"enabled": bool, "missing": [names]}`: whether the deployment can
@@ -80,5 +83,7 @@ The rules put the control in the toolbar's upper right, beside settings; the but
 
 ## Gates
 
-The Python suite is gated by the `pytest` job and the web half by the `web tools` job, both in
-`.github/workflows/test.yml`; the repository README lists the commands to run them locally.
+The `pytest feedback` job installs `feedback/api/requirements-dev.txt` and runs this directory's suite;
+`ruff` lints and formats the tree at the 3.9 floor; `web tools` finds `web/`'s manifest one level down
+and runs lint, typecheck and the tests with coverage. The repository README lists the same commands for
+a local run.
