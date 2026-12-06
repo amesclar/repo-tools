@@ -22,11 +22,26 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install the test dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r jira_agent/requirements-dev.txt
+      - name: Run the suite
+        run: python -m pytest jira_agent -q
+
+  feedback:
+    name: pytest feedback
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          # The API's floor is its dependencies': fastapi 0.165 needs 3.11. It is a service, not a
+          # script a consumer copies into their own interpreter, so its floor is its own.
+          python-version: "3.12"
+      - name: Install the test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r jira_agent/requirements-dev.txt -r feedback/api/requirements-dev.txt
-      - name: Run the suites
-        run: python -m pytest jira_agent feedback -q
+          python -m pip install -r feedback/api/requirements-dev.txt
+      - name: Run the suite
+        run: python -m pytest feedback -q
 
   lint:
     name: ruff
