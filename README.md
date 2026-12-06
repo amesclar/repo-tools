@@ -88,17 +88,25 @@ README declares, and fails when they disagree. It runs twice:
 
 ## Checks
 
-`.github/workflows/test.yml` runs five jobs: `pytest` on Python 3.9 and 3.12 with no network and no
-credentials, `ruff` for lint and formatting, `README tag` for the tag the READMEs name, and `web tools`
-for every TypeScript directory: an exact-pin install, lint, type-check and the tests with coverage.
+`.github/workflows/test.yml` runs six jobs: `pytest` for `jira_agent` on Python 3.9 and 3.12 with no
+network and no credentials, `pytest feedback` for the API half on 3.12, `ruff` for lint and formatting,
+`README tag` for the tag the READMEs name, and `web tools` for every TypeScript directory: an exact-pin
+install, lint, type-check and the tests with coverage.
+
+The two Python tools have different floors on purpose. `jira_agent` is a script a consumer runs on their
+own interpreter, so it is checked at 3.9; the feedback API is a service, and `fastapi` 0.165 needs 3.11, so
+its floor is its dependencies' and its job runs on 3.12. That is a floor, not a skip: the suite runs, and
+the 3.9 `ruff format` check still covers the file because the tree is formatted at the oldest version
+anyone runs.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r jira_agent/requirements-dev.txt
-.venv/bin/pip install -r feedback/api/requirements-dev.txt
-.venv/bin/python -m pytest jira_agent feedback -q
+.venv/bin/python -m pytest jira_agent -q
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
 .venv/bin/ruff format --check --target-version py314 .
+.venv/bin/pip install -r feedback/api/requirements-dev.txt
+.venv/bin/python -m pytest feedback -q
 
 for tool in copyable_version feedback/web; do
   npm --prefix "$tool" install --no-audit --no-fund && npm --prefix "$tool" run lint \
