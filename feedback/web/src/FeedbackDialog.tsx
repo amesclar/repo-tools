@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ATTACHMENT_ACCEPT, formatFileSize, attachmentProblem } from './attachments.ts';
 import { DEFAULT_ENDPOINT, FeedbackError, submitFeedback, type FeedbackFields } from './api.ts';
 
