@@ -11,7 +11,8 @@ another.
 A tool is one directory with its own manifest and its own gate: `jira_agent/` is Python, checked by
 `pytest`, `ruff` and a 3.9 floor; a web tool is TypeScript with `package.json`, `tsconfig.json`, its own
 `eslint.config.js` and `vitest.config.ts`, checked by the `web tools` job, which runs every directory that
-carries a `package.json` and needs no list kept in step.
+carries a `package.json` — at the root for a tool that is only web, one level down for the web half of a
+tool that has two — and needs no list kept in step.
 
 Project-specific scripts stay in the repository that runs them. `gcp-provision.sh` and
 `build-land-mask.py` are wind-map's, however reusable they look; the Jira write path is not.
@@ -22,6 +23,7 @@ Project-specific scripts stay in the repository that runs them. `gcp-provision.s
 | :--- | :--- |
 | [`jira_agent`](jira_agent/) — file and update Jira issues as a service account | `jira-agent-v0.1.2` |
 | [`copyable_version`](copyable_version/) — show `v<version>` and copy the block a bug report needs | `copyable-version-v0.1.0` |
+| [`feedback`](feedback/) — a feedback dialog and the endpoint that files it as a tracker issue | `feedback-v0.1.0` |
 
 `scripts/rules.py` is **not** here on purpose: its version must equal `ai-rules`' `manifest.json` at the tag
 a repository syncs, so the rules tag pins it. `scripts/check_release_tag.py` is not a tool: it is this
@@ -55,11 +57,15 @@ A CI step in the consumer refetches the tagged file and compares the hash, so an
 fails review. Upgrading is a pull request of its own: bump the tag, refresh the hash, read the diff between
 the two tags. There is no auto-update workflow, because this code writes to an issue tracker.
 
+`copyable_version/` and `feedback/` are directories rather than one file: copy the directory at its tag
+into the consuming app (`frontend/src/vendor/` for a React tool), and pin the tag the same way, with one
+`tools.lock` entry per copied file.
+
 ## Releasing
 
-1. Bump the tag in this README and in `jira_agent/README.md`, then run `python3 scripts/check_release_tag.py`.
+1. Bump the tag in this README and in the tool's own README, then run `python3 scripts/check_release_tag.py`.
 2. Land the change on `main` with its tests.
-3. Tag that exact commit: `git tag jira-agent-vX.Y.Z && git push origin jira-agent-vX.Y.Z`.
+3. Tag that exact commit: `git tag <tool>-vX.Y.Z && git push origin <tool>-vX.Y.Z`.
 
 The tag has to point at a commit that is already on `main`: the release check refuses a tag on a branch that
 was never merged, so "tag it now, merge it later" fails instead of shipping code nobody reviewed on `main`.
@@ -82,9 +88,16 @@ README declares, and fails when they disagree. It runs twice:
 
 ## Checks
 
-`.github/workflows/test.yml` runs five jobs: `pytest` on Python 3.9 and 3.12 with no network and no
-credentials, `ruff` for lint and formatting, `README tag` for the tag the READMEs name, and `web tools`
-for every TypeScript directory: an exact-pin install, lint, type-check and the tests with coverage.
+`.github/workflows/test.yml` runs six jobs: `pytest` for `jira_agent` on Python 3.9 and 3.12 with no
+network and no credentials, `pytest feedback` for the API half on 3.12, `ruff` for lint and formatting,
+`README tag` for the tag the READMEs name, and `web tools` for every TypeScript directory: an exact-pin
+install, lint, type-check and the tests with coverage.
+
+The two Python tools have different floors on purpose. `jira_agent` is a script a consumer runs on their
+own interpreter, so it is checked at 3.9; the feedback API is a service, and `fastapi` 0.165 needs 3.11, so
+its floor is its dependencies' and its job runs on 3.12. That is a floor, not a skip: the suite runs, and
+the 3.9 `ruff format` check still covers the file because the tree is formatted at the oldest version
+anyone runs.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r jira_agent/requirements-dev.txt
@@ -92,8 +105,10 @@ python3 -m venv .venv && .venv/bin/pip install -r jira_agent/requirements-dev.tx
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
 .venv/bin/ruff format --check --target-version py314 .
+.venv/bin/pip install -r feedback/api/requirements-dev.txt
+.venv/bin/python -m pytest feedback -q
 
-for tool in copyable_version; do
+for tool in copyable_version feedback/web; do
   npm --prefix "$tool" install --no-audit --no-fund && npm --prefix "$tool" run lint \
     && npm --prefix "$tool" run typecheck && npm --prefix "$tool" run test:coverage
 done

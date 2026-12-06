@@ -26,6 +26,23 @@ jobs:
       - name: Run the suite
         run: python -m pytest jira_agent -q
 
+  feedback:
+    name: pytest feedback
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          # The API's floor is its dependencies': fastapi 0.165 needs 3.11. It is a service, not a
+          # script a consumer copies into their own interpreter, so its floor is its own.
+          python-version: "3.12"
+      - name: Install the test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r feedback/api/requirements-dev.txt
+      - name: Run the suite
+        run: python -m pytest feedback -q
+
   lint:
     name: ruff
     runs-on: ubuntu-latest
@@ -67,14 +84,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      # Every directory carrying a package.json is a web tool, so a new one is gated by existing here
-      # rather than by being added to a list somebody forgets.
+      # Every directory carrying a package.json is a web tool: at the repository root for a tool that
+      # is only web, or one level down for the web half of a tool that has two (feedback/web). A new
+      # one is gated by existing here rather than by being added to a list somebody forgets.
       - name: Find the web tools
         id: tools
         run: |
           set -euo pipefail
           dirs=""
-          for manifest in */package.json; do
+          for manifest in */package.json */*/package.json; do
             [ -e "$manifest" ] || continue
             dirs="${dirs} $(dirname "$manifest")"
           done
