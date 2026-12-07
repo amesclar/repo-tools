@@ -55,6 +55,7 @@ export function FeedbackDialog({ open, onClose, appVersion, extra, endpoint = DE
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const [failure, setFailure] = useState<string | null>(null);
   const closeButton = useRef<HTMLButtonElement | null>(null);
+  const subjectField = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -65,6 +66,19 @@ export function FeedbackDialog({ open, onClose, appVersion, extra, endpoint = DE
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
+
+  /** The subject wraps onto up to three lines as it is typed (SCRUM-813); its 50-character cap stays. */
+  useEffect(() => {
+    const field = subjectField.current;
+    if (!field) return;
+    field.style.height = 'auto';
+    const line = Number.parseFloat(getComputedStyle(field).lineHeight) || 20;
+    const cap = line * 3;
+    if (field.scrollHeight > 0) {
+      field.style.height = `${Math.min(field.scrollHeight, cap)}px`;
+      field.style.overflowY = field.scrollHeight > cap ? 'auto' : 'hidden';
+    }
+  }, [subject, open]);
 
   const addFiles = useCallback((incoming: FileList | null) => {
     if (!incoming) return;
@@ -186,11 +200,14 @@ export function FeedbackDialog({ open, onClose, appVersion, extra, endpoint = DE
         </label>
         <label>
           Subject
-          <input
+          <textarea
+            ref={subjectField}
             name="subject"
             value={subject}
             maxLength={50}
             required
+            rows={1}
+            style={{ resize: 'none', overflowY: 'hidden' }}
             onChange={(event) => setSubject(event.target.value)}
           />
         </label>
