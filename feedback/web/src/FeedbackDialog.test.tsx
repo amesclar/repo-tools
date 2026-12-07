@@ -47,6 +47,18 @@ describe('the dialog', () => {
     expect(screen.getByTestId('feedback-version').textContent).toContain('Version 0.0.0-abc1234');
   });
 
+  it('wraps a long subject instead of hiding it, keeping its value (SCRUM-813)', () => {
+    render(<FeedbackDialog open onClose={() => {}} appVersion="0.0.0-abc1234" />);
+    const typed = 'waypoints shown after gpx file import, no save';
+
+    fireEvent.change(screen.getByLabelText('Subject'), { target: { value: typed } });
+
+    const field = screen.getByLabelText('Subject') as HTMLTextAreaElement;
+    expect(field.tagName).toBe('TEXTAREA');
+    expect(field.value).toBe(typed);
+    expect(field.maxLength).toBe(50);
+  });
+
   it('files the report and says so', async () => {
     const fetchMock = vi.fn().mockResolvedValue(respond(201, { issue_key: 'DEMO-9', issue_url: 'https://x/9' }));
     vi.stubGlobal('fetch', fetchMock);
