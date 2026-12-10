@@ -23,7 +23,7 @@ Project-specific scripts stay in the repository that runs them. `gcp-provision.s
 | :--- | :--- |
 | [`jira_agent`](jira_agent/) — file and update Jira issues as a service account | `jira-agent-v0.1.3` |
 | [`copyable_version`](copyable_version/) — show `v<version>` and copy the block a bug report needs | `copyable-version-v0.1.0` |
-| [`feedback`](feedback/) — a feedback dialog and the endpoint that files it as a tracker issue | `feedback-v0.2.4` |
+| [`feedback`](feedback/) — a feedback dialog and the endpoint that files it as a tracker issue | `feedback-v0.2.5` |
 
 `scripts/rules.py` is **not** here on purpose: its version must equal `ai-rules`' `manifest.json` at the tag
 a repository syncs, so the rules tag pins it. `scripts/check_release_tag.py` is not a tool: it is this
